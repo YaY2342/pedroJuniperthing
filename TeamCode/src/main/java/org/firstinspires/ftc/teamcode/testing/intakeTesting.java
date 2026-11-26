@@ -21,7 +21,7 @@ public class intakeTesting extends LinearOpMode{
         leftIntake = hardwareMap.get(DcMotor.class, "leftIntake");
         servo = hardwareMap.get(Servo.class, "servo");
 
-        servo.setPosition(0.5);
+        servo.setPosition(0.03);
 
         double target = 0;
 
