@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-import org.firstinspires.ftc.teamcode.aryaLIB.util.Utils;
+import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 
 @TeleOp(name="Intake Testing", group="Testing")
 public class intakeTesting extends LinearOpMode{

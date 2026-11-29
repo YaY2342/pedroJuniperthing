@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.aryaLIB.util.Utils;
+import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 
 @TeleOp(name="servo test", group= "testing")
 public class servoTest extends LinearOpMode {
