@@ -13,13 +13,17 @@ public class intakeTesting extends LinearOpMode{
     private DcMotor rightIntake;
     private DcMotor leftIntake;
     private Servo servo;
+    private DcMotor shooter;
+    private Servo blocker;
 
     @Override
     public void runOpMode()
     {
         rightIntake = hardwareMap.get(DcMotor.class, "rightIntake");
         leftIntake = hardwareMap.get(DcMotor.class, "leftIntake");
+        shooter = hardwareMap.get(DcMotor.class, "shooter");
         servo = hardwareMap.get(Servo.class, "servo");
+        blocker = hardwareMap.get(Servo.class, "blocker");
 
         servo.setPosition(0.03);
 
@@ -44,6 +48,7 @@ public class intakeTesting extends LinearOpMode{
 
             if(gamepad1.y) {
                 rightIntake.setPower(1);
+                shooter.setPower(-.8);
             }
             else if(gamepad1.b){
                 rightIntake.setPower(-1);
@@ -64,6 +69,12 @@ public class intakeTesting extends LinearOpMode{
 
             if (gamepad1.circleWasPressed()) {
                 servo.setPosition(target);
+            }
+            if (gamepad1.right_bumper){
+                blocker.setPosition(.37);
+            }
+            if (gamepad1.left_bumper){
+                blocker.setPosition(.08);
             }
 
             telemetry.addLine("Functions & Instructions");
