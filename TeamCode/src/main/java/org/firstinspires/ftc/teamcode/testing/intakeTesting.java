@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 
-@TeleOp(name="Intake Testing", group="Testing")
+@TeleOp(name="intake testing", group="testing")
 public class intakeTesting extends LinearOpMode{
 
     private DcMotor rightIntake;
