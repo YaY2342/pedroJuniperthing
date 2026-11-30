@@ -48,7 +48,7 @@ public class intakeTesting extends LinearOpMode{
 
             if(gamepad1.y) {
                 rightIntake.setPower(1);
-                shooter.setPower(-.8);
+                shooter.setPower(-1);
             }
             else if(gamepad1.b){
                 rightIntake.setPower(-1);
