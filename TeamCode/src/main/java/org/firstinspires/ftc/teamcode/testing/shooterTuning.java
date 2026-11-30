@@ -39,7 +39,7 @@ public class shooterTuning extends LinearOpMode {
         if(isStopRequested()) return;
 
         while(opModeIsActive()) {
-            double currentVel = Utils.getRPM(shooter.getVelocity(), 1);
+            double currentVel = Utils.getRPM(shooter.getVelocity(), (29.0/45.0));
 
             velPID.setP(P);
             velPID.setD(D);
