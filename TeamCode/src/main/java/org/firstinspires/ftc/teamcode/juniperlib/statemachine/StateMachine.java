@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.juniperlib.statemachine;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,11 @@ public class StateMachine {
 
     public StateMachine addState (State state) {
         states.add(state);
+        return this;
+    }
+
+    public StateMachine addState (State... states) {
+        this.states.addAll(Arrays.asList(states));
         return this;
     }
 
