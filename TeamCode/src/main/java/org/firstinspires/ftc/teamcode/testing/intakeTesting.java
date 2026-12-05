@@ -25,7 +25,7 @@ public class intakeTesting extends LinearOpMode{
         servo = hardwareMap.get(Servo.class, "servo");
         blocker = hardwareMap.get(Servo.class, "blocker");
 
-        servo.setPosition(0.03);
+        servo.setPosition(0.06);
 
         double target = 0;
 
