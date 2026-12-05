@@ -9,12 +9,15 @@ import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 @TeleOp(name="servo test", group= "testing")
 public class servoTest extends LinearOpMode {
     private Servo servo;
+    private Servo servo1;
 
     @Override
     public void runOpMode () {
         servo = hardwareMap.get(Servo.class, "servo");
+        servo1 = hardwareMap.get(Servo.class, "servo1");
 
         servo.setPosition(0.5);
+        servo1.setPosition(.5);
 
         double target = 0;
 
@@ -37,6 +40,7 @@ public class servoTest extends LinearOpMode {
 
             if (gamepad1.circleWasPressed()) {
                 servo.setPosition(target);
+                servo1.setPosition(target);
             }
 
             telemetry.addLine("Functions & Instructions");
