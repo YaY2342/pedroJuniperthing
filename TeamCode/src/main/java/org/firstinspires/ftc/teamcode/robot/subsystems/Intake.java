@@ -20,7 +20,7 @@ public class Intake extends Subsystem {
     private Flowertake flower;
     private IntakeMotor motor;
 
-    private final long SHOOTING_TIME = (long) 0.0, PTO_TIME = (long) 0.0; //TODO: set constant
+    public static final long SHOOTING_TIME = (long) 0.0, PTO_TIME = (long) 0.0; //TODO: set constant
     private boolean startBool;
     private BooleanSupplier requestIntake, requestFlower, requestReject, requestPTO, requestShoot;
     public Intake (HardwareMap map) {
@@ -119,7 +119,7 @@ public class Intake extends Subsystem {
                 .setExit(() -> {
                     motor.setPower(0);
                 })
-                .setMinTimeMS((long) SHOOTING_TIME);
+                .setMinTimeMS(SHOOTING_TIME);
 
         shooting_done = new BaseState("DISENGAGE PTO")
                 .setMinTimeMS(PTO_TIME)
