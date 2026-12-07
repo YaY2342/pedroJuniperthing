@@ -68,6 +68,7 @@ public class Flowertake extends Feature {
 
     @Override
     public String toString() {
+        if (curState == null) return "FLOWERTAKE NOT YET INITIALIZED";
         return "Flowertake State: " + curState;
     }
 }

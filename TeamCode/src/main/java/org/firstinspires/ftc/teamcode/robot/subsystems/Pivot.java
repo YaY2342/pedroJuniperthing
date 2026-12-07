@@ -72,6 +72,7 @@ public class Pivot extends Feature {
 
     @Override
     public String toString() {
+        if (curState == null) return "PIVOT NOT YET INITIALIZED";
         return "Pivot State: " + curState;
     }
 }
