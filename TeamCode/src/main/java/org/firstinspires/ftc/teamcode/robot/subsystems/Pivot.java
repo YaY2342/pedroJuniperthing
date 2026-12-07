@@ -5,15 +5,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
 import org.firstinspires.ftc.teamcode.juniperlib.wrappers.Hardware;
 import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
+import org.firstinspires.ftc.teamcode.robot.RobotConstants;
 
 import java.util.ArrayList;
 
 public class Pivot extends Feature {
     //TODO: make these two positions?
-    public enum STATE { //TODO:set these equal to values in constants
-        UP(0.0, "UP"),
-        DOWN(0.0, "DOWN"),
-        INIT(0.0, "INIT");
+    public enum STATE {
+        UP(RobotConstants.intake.pivot.UP, "UP"),
+        DOWN(RobotConstants.intake.pivot.DOWN, "DOWN"),
+        INIT(RobotConstants.intake.pivot.INIT, "INIT");
 
         private final double pos;
         private final String name;
@@ -59,6 +60,14 @@ public class Pivot extends Feature {
     public void setState(STATE newState) {
         //TODO: make this set the servos target to the new position
         this.curState = newState;
+    }
+
+    public String getStateNAME() {
+        return curState.getName();
+    }
+
+    public STATE getState() {
+        return curState;
     }
 
     @Override
