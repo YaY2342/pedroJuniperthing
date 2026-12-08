@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
 import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
@@ -11,8 +12,8 @@ import java.util.ArrayList;
 public class Blocker extends Feature {
     public enum STATE {
         //TODO: link to constants
-        ENGAGED(0.0, "ENGAGED"),
-        DISENGAGED(0.0, "DISENGAGED");
+        ENGAGED(0.08, "ENGAGED"),
+        DISENGAGED(0.37, "DISENGAGED");
 
         private final double pos;
         private final String name;
@@ -36,7 +37,7 @@ public class Blocker extends Feature {
         }
     }
 
-    private nServo servo;
+    private Servo servo;
     private STATE curState;
 
     public Blocker(HardwareMap map) {
@@ -44,8 +45,9 @@ public class Blocker extends Feature {
 
         //TODO: init servo
         //servo = new nServo(
+        servo = map.get(Servo.class, "blocker");
 
-        hw.add(servo);
+//        hw.add(servo);
     }
 
     @Override
@@ -56,6 +58,7 @@ public class Blocker extends Feature {
     public void setState(STATE newState) {
         //TODO: make this set the servos target to the new position
         this.curState = newState;
+        servo.setPosition(curState.pos);
     }
 
     public String getStateNAME() {

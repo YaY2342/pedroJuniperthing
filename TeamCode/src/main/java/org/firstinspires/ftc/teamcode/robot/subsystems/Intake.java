@@ -248,7 +248,7 @@ public class Intake extends Subsystem {
 class IntakeMotor extends Feature {
 
     private nMotor m;
-    public static final double INTAKE_SPEED = 0.0, SHOOT_SPEED = 0.0; //TODO: link to constants
+    public static final double INTAKE_SPEED = 1.0, SHOOT_SPEED = 0.8; //TODO: link to constants
     public IntakeMotor (HardwareMap map) {
         super("intake motor", new ArrayList<>());
 

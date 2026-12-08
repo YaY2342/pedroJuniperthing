@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
 import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
@@ -35,7 +36,7 @@ public class PTO extends Feature {
         }
     }
 
-    private nServo servo;
+    private Servo servo;
     private STATE curState;
 
     public PTO(HardwareMap map) {
@@ -43,8 +44,9 @@ public class PTO extends Feature {
 
         //TODO: init servo
         //servo = new nServo(
+        servo = map.get(Servo.class, "pto");
 
-        hw.add(servo);
+//        hw.add(servo);
     }
 
     @Override
@@ -55,6 +57,7 @@ public class PTO extends Feature {
     public void setState(STATE newState) {
         //TODO: make this set the servos target to the new position
         this.curState = newState;
+        servo.setPosition(curState.pos);
     }
 
     public String getStateNAME() {
