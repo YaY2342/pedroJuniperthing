@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.testing;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -13,6 +15,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.juniperlib.util.PIDF;
 import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.function.Supplier;
 
@@ -31,6 +34,11 @@ public class bangbangtest extends LinearOpMode {
     private Servo blocker;
     private Servo pivot1;
     private Servo pivot2;
+    private Follower follower;
+    private Servo turret;
+    private Servo turret1;
+    private double postoang = .27/90;
+    private double angtopos = 90/.28;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -39,25 +47,11 @@ public class bangbangtest extends LinearOpMode {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         transfer = hardwareMap.get(DcMotor.class, "transfer");
         intake = hardwareMap.get(DcMotor.class, "in");
-        pto =  hardwareMap.get(Servo.class, "servo");
+        pto =  hardwareMap.get(Servo.class, "pto");
         blocker = hardwareMap.get(Servo.class, "blocker");
         pivot1 = hardwareMap.get(Servo.class, "p1");
         pivot2 = hardwareMap.get(Servo.class, "p2");
-        DcMotor frontLeftMotor = hardwareMap.dcMotor.get("fl");
-        DcMotor backLeftMotor = hardwareMap.dcMotor.get("bl");
-        DcMotor frontRightMotor = hardwareMap.dcMotor.get("fr");
-        DcMotor backRightMotor = hardwareMap.dcMotor.get("br");
 
-        // Reverse the right side motors. This may be wrong for your setup.
-        // If your robot moves backwards when commanded to go forwards,
-        // reverse the left side instead.
-        // See the note about this earlier on this page.
-        frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         waitForStart();
 
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -66,6 +60,10 @@ public class bangbangtest extends LinearOpMode {
         double target = 0.37;
         pivot1.setPosition(.53);
         pivot2.setPosition(.47);
+        double start = .03;
+        follower = Constants.create(hardwareMap);
+        follower.setPose(new Pose(0,0));
+        follower.setHeading(90);
 
         waitForStart();
 
@@ -123,23 +121,41 @@ public class bangbangtest extends LinearOpMode {
             if (gamepad1.left_bumper){
                 blocker.setPosition(.08);
             }
-            double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
-            double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
-            double rx = gamepad1.right_stick_x;
+            follower.manual(
+                    -gamepad1.left_stick_y,
+                    -gamepad1.left_stick_x,
+                    -gamepad1.right_stick_x
+            );
+            follower.update();
+            turret = hardwareMap.get(Servo .class, "servo");
+            turret1 = hardwareMap.get(Servo.class, "servo1");
 
-            // Denominator is the largest motor power (absolute value) or 1
-            // This ensures all the powers maintain the same ratio,
-            // but only if at least one is out of the range [-1, 1]
-            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-            double frontLeftPower = (y + x + rx) / denominator;
-            double backLeftPower = (y - x + rx) / denominator;
-            double frontRightPower = (y - x - rx) / denominator;
-            double backRightPower = (y + x - rx) / denominator;
+            Pose robotPose = follower.pose(); // returns a Pose object
+            Pose goalPose = new Pose(57.03, 56.20);
+            double targetAngle = Math.atan2(goalPose.y() - robotPose.y(), goalPose.x() - robotPose.x());
+            double offset = Math.toDegrees((targetAngle - robotPose.heading())) - 90;
+            double turretAngle = ((offset % 360) + 360) % 360;
+            turret.setPosition(start + (turretAngle *postoang));
+            turret1.setPosition(start + (turretAngle * postoang));
 
-            frontLeftMotor.setPower(frontLeftPower);
-            backLeftMotor.setPower(backLeftPower);
-            frontRightMotor.setPower(frontRightPower);
-            backRightMotor.setPower(backRightPower);
+
+
+
+
+            telemetry.addData("Robot X", robotPose.x());
+            telemetry.addData("Robot Y", robotPose.y());
+            telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
+            telemetry.addLine("Goal Pose: X = 57.03 Y = 56.20");
+            telemetry.addLine("turret angle =" + turretAngle);
+            telemetry.addLine("distance = " + Math.hypot(goalPose.y() - robotPose.y(), goalPose.x() - robotPose.x()));
+            telemetry.update();
+            // Math.toDegrees() is a built-in java method
+
+
+
+            follower.update();
+
+
 
             telemetry.addLine("Functions & Instructions");
             telemetry.addLine("Names:");
