@@ -40,7 +40,7 @@ public class ExampleTeleOp extends OpMode {
         Pose robotPose = follower.pose(); // returns a Pose object
         Pose goalPose = new Pose(57.03, 56.20);
         double targetAngle = Math.atan2(goalPose.y() - robotPose.y(), goalPose.x() - robotPose.x());
-        double offset = (targetAngle - robotPose.heading()) - 90;
+        double offset = Math.toDegrees((targetAngle - robotPose.heading())) - 90;
         double turretAngle = (offset+360) % 360;
         turret.setPosition(start + (turretAngle *postoang));
         turret1.setPosition(start + (turretAngle * postoang));
