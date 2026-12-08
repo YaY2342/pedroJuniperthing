@@ -20,9 +20,13 @@ public class ExampleTeleOp extends OpMode {
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
+        follower.setPose(new Pose(0,0));
+        follower.setHeading(90);
     }
 
     double start = .03;
+
+
 
 
 
