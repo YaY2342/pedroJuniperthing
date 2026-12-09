@@ -23,6 +23,9 @@ public class RobotConstants {
     }
 
     public class transfer {
+        public static final double INTAKE_POWER = 1.0;
+        public static final double REJECT_POWER = -1.0;
+
         public class pto {
             public static final double ENGAGED = 0.0;
             public static final double DISENGAGED = 0.0;

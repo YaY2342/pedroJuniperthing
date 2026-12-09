@@ -33,9 +33,7 @@ public class three_tip extends OpMode {
     }
 
     public StateMachine createFSM() {
-        StateMachine states = new StateMachine();
-
-        
+        return new StateMachine();
     }
 
     @Override
