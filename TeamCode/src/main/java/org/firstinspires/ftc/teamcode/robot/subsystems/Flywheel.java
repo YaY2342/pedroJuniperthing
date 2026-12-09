@@ -40,6 +40,16 @@ public class Flywheel extends Feature {
         this.targetVelocity = targetVelocity;
     }
 
+    public boolean atVelocity(double targetVelocity, double tol) {
+        return Math.abs(currentVelocity - targetVelocity) < tol;
+    }
+    public boolean atVelocity(double targetVelocity) {
+        return atVelocity(targetVelocity, 50);
+    }
+    public boolean atVelocity() {
+        return atVelocity(targetVelocity);
+    }
+
     public double getCurrentVelocity() {
         return currentVelocity;
     }
