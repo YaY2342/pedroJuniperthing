@@ -153,7 +153,8 @@ class TransferMotor extends Feature {
     public TransferMotor (HardwareMap map) {
         super("transfer motor", new ArrayList<>());
 
-        //TODO: m = new nMotor
+        //TODO: link name to constants
+        m = new nMotor("transfer", map);
         hw.add(m);
     }
 
