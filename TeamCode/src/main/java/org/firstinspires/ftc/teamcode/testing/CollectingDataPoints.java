@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 
 @Config
 @TeleOp(name = "Collecting Data Points", group = "testing")
@@ -22,12 +23,10 @@ public class CollectingDataPoints extends LinearOpMode {
     public static double targetRpm = 0;
     public static double goalX = 57.03;
     public static double goalY = 54.20;
-    public static double startX = 0;
-    public static double startY = 0;
+    public static double startX = 8;
+    public static double startY = 8;
     public static double startHeadingDegrees = 90;
 
-    private static final double TURRET_ZERO = 0.03;
-    private static final double TURRET_POSITION_PER_DEGREE = 0.27 / 90;
     private static final double SHOOTER_GEAR_RATIO = 29.0 / 45.0;
 
     @Override
@@ -41,8 +40,7 @@ public class CollectingDataPoints extends LinearOpMode {
         Servo blocker = hardwareMap.get(Servo.class, "blocker");
         Servo pivot1 = hardwareMap.get(Servo.class, "p1");
         Servo pivot2 = hardwareMap.get(Servo.class, "p2");
-        Servo turret = hardwareMap.get(Servo.class, "servo");
-        Servo turret1 = hardwareMap.get(Servo.class, "servo1");
+        Turret turret = new Turret(hardwareMap);
 
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -106,12 +104,9 @@ public class CollectingDataPoints extends LinearOpMode {
 
                 // At the goal itself there is no bearing, so keep the previous servo command.
                 if (distance > 0) {
-                    double offset = Math.toDegrees(Math.atan2(dy, dx) - robotPose.heading()) - 90;
-                    double turretAngle = ((offset % 360) + 360) % 360;
-                    double turretPosition = Range.clip(
-                            TURRET_ZERO + turretAngle * TURRET_POSITION_PER_DEGREE, 0, 1);
-                    turret.setPosition(turretPosition);
-                    turret1.setPosition(turretPosition);
+                    double clockwiseDegrees = turret.aimAt(robotPose.x(), robotPose.y(),
+                            robotPose.heading(), goalPositionX, goalPositionY);
+                    telemetry.addData("Turret offset (deg, clockwise)", "%.1f", clockwiseDegrees);
                 }
 
                 telemetry.addData("Robot pose (in, deg)", "X %.2f, Y %.2f, heading %.1f",
@@ -134,4 +129,5 @@ public class CollectingDataPoints extends LinearOpMode {
             follower.update();
         }
     }
+
 }
