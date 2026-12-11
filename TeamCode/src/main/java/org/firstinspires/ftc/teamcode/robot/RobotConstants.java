@@ -23,7 +23,10 @@ public class RobotConstants {
         public class flower {
             public static final String SERVO = "flowertake";
             public static final double UP = Double.NaN;
-            public static final double DOWN = Double.NaN;
+            public static final double INIT = Double.NaN;
+            public static final double INTAKING = Double.NaN;
+            public static final double ENGAGED = Double.NaN;
+            public static final double SHOOTING = Double.NaN;
         }
 
         public class motor {

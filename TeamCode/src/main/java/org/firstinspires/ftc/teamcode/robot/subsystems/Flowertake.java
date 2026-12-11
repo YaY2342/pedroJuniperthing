@@ -11,8 +11,10 @@ import java.util.ArrayList;
 public class Flowertake extends Feature {
     public enum STATE {
         UP(RobotConstants.intake.flower.UP, "UP"),
-        DOWN(RobotConstants.intake.flower.DOWN, "DOWN"),
-        INIT(RobotConstants.intake.flower.UP, "INIT");
+        INIT(RobotConstants.intake.flower.INIT, "INIT"),
+        INTAKING(RobotConstants.intake.flower.INTAKING, "INTAKING"),
+        ENGAGED(RobotConstants.intake.flower.ENGAGED, "ENGAGED"),
+        SHOOTING(RobotConstants.intake.flower.SHOOTING, "SHOOTING");
 
         private final double pos;
         private final String name;
@@ -42,7 +44,8 @@ public class Flowertake extends Feature {
     public Flowertake(HardwareMap map) {
         super("flowertake", new ArrayList<>());
 
-        RobotConstants.requireServoCalibration("flower", STATE.UP.pos, STATE.DOWN.pos);
+        RobotConstants.requireServoCalibration("flower", STATE.UP.pos, STATE.INIT.pos,
+                STATE.INTAKING.pos, STATE.ENGAGED.pos, STATE.SHOOTING.pos);
         flowertake = map.get(Servo.class, RobotConstants.intake.flower.SERVO);
     }
 

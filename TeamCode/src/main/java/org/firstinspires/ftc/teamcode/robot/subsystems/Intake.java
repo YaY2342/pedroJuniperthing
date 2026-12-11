@@ -47,25 +47,32 @@ public class Intake extends Subsystem {
     private StateMachine createStates() {
         StateMachine states = new StateMachine();
 
-        BaseState init = new BaseState("INIT").setEntry(this::neutralPosition);
+        BaseState init = new BaseState("INIT").setEntry(() -> {
+            pivot.setState(Pivot.STATE.UP);
+            flower.setState(Flowertake.STATE.INIT);
+            motor.setPower(0);
+        });
         BaseState wait = new BaseState("WAITING FOR START");
         BaseState neutral = new BaseState("NEUTRAL").setEntry(this::neutralPosition);
         BaseState intaking = new BaseState("INTAKING").setEntry(() -> {
             pivot.setState(Pivot.STATE.DOWN);
-            flower.setState(Flowertake.STATE.UP);
+            flower.setState(Flowertake.STATE.INTAKING);
             motor.setPower(RobotConstants.intake.motor.INTAKE_SPEED);
         });
         BaseState flowerTaking = new BaseState("FLOWER").setEntry(() -> {
             pivot.setState(Pivot.STATE.DOWN);
-            flower.setState(Flowertake.STATE.DOWN);
+            flower.setState(Flowertake.STATE.ENGAGED);
             motor.setPower(RobotConstants.intake.motor.INTAKE_SPEED);
         });
         BaseState reject = new BaseState("REJECT").setEntry(() -> {
             neutralPosition();
             motor.setPower(-RobotConstants.intake.motor.INTAKE_SPEED);
         });
-        BaseState prep = new BaseState("PTO PREP").setEntry(this::neutralPosition);
-        BaseState flowerPrep = new BaseState("PTO FLOWER").setEntry(() -> motor.setPower(0));
+        BaseState prep = new BaseState("PTO PREP").setEntry(() -> {
+            pivot.setState(Pivot.STATE.UP);
+            prepareFlowerForShot();
+        });
+        BaseState flowerPrep = new BaseState("PTO FLOWER").setEntry(this::prepareFlowerForShot);
         BaseState shooting = new BaseState("SHOOTING")
                 .setEntry(() -> motor.setPower(RobotConstants.intake.motor.SHOOTING_SPEED));
 
@@ -91,6 +98,11 @@ public class Intake extends Subsystem {
 
         states.addState(init, wait, neutral, intaking, flowerTaking, reject, prep, flowerPrep, shooting);
         return states;
+    }
+
+    private void prepareFlowerForShot() {
+        motor.setPower(0);
+        flower.setState(Flowertake.STATE.SHOOTING);
     }
 
     private void neutralPosition() {
@@ -185,7 +197,7 @@ public class Intake extends Subsystem {
         return "INTAKING".equals(currentState()) || "FLOWER".equals(currentState());
     }
     public boolean isFlowerDeployed() {
-        return flower.getState() == Flowertake.STATE.DOWN;
+        return flower.getState() == Flowertake.STATE.ENGAGED;
     }
     public boolean isDisengaged() {
         return pivot.getState() == Pivot.STATE.UP;
