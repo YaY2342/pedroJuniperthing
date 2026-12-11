@@ -5,48 +5,27 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
 import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
-<<<<<<< Updated upstream
-import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
-=======
 import org.firstinspires.ftc.teamcode.robot.RobotConstants.turret;
->>>>>>> Stashed changes
 
 import java.util.ArrayList;
 
 public class Turret extends Feature {
-<<<<<<< Updated upstream
-    private Servo left, right;
-    private double targetAngle, currentAngle;
-    public static final double zero = 0.03, posPerAngle = 0.27/90; //TODO: link to constants
-=======
     // Unwrap the calibrated servo positions for interpolation through the PWM seam.
     private static final double[] QUADRANT_POSITIONS = {
             turret.FRONT, turret.RIGHT, turret.BACK, turret.LEFT + 1.0, turret.FRONT + 1.0
     };
->>>>>>> Stashed changes
 
     private final Servo left;
     private final Servo right;
 
     public Turret(HardwareMap map) {
         super("turret", new ArrayList<>());
-<<<<<<< Updated upstream
-
-        //TODO: link name to constants
-        left = map.get(Servo.class, "turret1");
-        right = map.get(Servo.class, "turret");
-=======
         left = map.get(Servo.class, turret.LEFT_SERVO);
         right = map.get(Servo.class, turret.RIGHT_SERVO);
->>>>>>> Stashed changes
     }
 
     public void init(double targetAngle) {
         setTargetAngle(targetAngle);
-<<<<<<< Updated upstream
-        //TODO: double check that this is all thats needed for init
-=======
->>>>>>> Stashed changes
     }
 
     @Override
@@ -56,19 +35,6 @@ public class Turret extends Feature {
 
     /** Aim clockwise from the robot's front, in degrees. */
     public void setTargetAngle(double angle) {
-<<<<<<< Updated upstream
-        targetAngle = angle;
-        double targetPos = angleToPos(targetAngle);
-        left.setPosition(targetPos);
-        right.setPosition(targetPos);
-    }
-
-    public double posToAngle (double pos) {
-        return 0.0; //TODO: implement!!
-    }
-    public double angleToPos (double angle) {
-        return Utils.minMaxClip((zero + angle * posPerAngle), 0, 1);
-=======
         double position = angleToPos(angle);
         left.setPosition(position);
         right.setPosition(position);
@@ -86,7 +52,6 @@ public class Turret extends Feature {
         double clockwiseDegrees = Math.toDegrees(Utils.angleWrap(heading - bearing));
         setTargetAngle(clockwiseDegrees);
         return clockwiseDegrees;
->>>>>>> Stashed changes
     }
 
     /** Return the commanded position. The servo provides no angle feedback here. */

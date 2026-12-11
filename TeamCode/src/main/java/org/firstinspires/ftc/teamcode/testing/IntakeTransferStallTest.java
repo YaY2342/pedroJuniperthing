@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Blocker;
 public class IntakeTransferStallTest extends LinearOpMode {
     public static double intakePower = 0.4;
     public static double transferPower = 0.4;
-    private static final double TRANSFER_CUTOFF_AMPS = 5.0;
+    private static final double TRANSFER_CUTOFF_AMPS = 8.0;
 
     @Override
     public void runOpMode() throws InterruptedException {
