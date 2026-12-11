@@ -1,35 +1,33 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
-import org.firstinspires.ftc.teamcode.juniperlib.wrappers.Hardware;
-import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
 import org.firstinspires.ftc.teamcode.robot.RobotConstants;
 
 import java.util.ArrayList;
 
 public class Pivot extends Feature {
-    //TODO: make these two positions?
     public enum STATE {
-        UP(RobotConstants.intake.pivot.UP, "UP"),
-        DOWN(RobotConstants.intake.pivot.DOWN, "DOWN"),
-        INIT(RobotConstants.intake.pivot.INIT, "INIT");
+        UP(RobotConstants.intake.pivot.LEFT_UP, RobotConstants.intake.pivot.RIGHT_UP),
+        DOWN(RobotConstants.intake.pivot.LEFT_DOWN, RobotConstants.intake.pivot.RIGHT_DOWN),
+        INIT(RobotConstants.intake.pivot.LEFT_UP, RobotConstants.intake.pivot.RIGHT_UP);
 
-        private final double pos;
-        private final String name;
+        private final double leftPosition;
+        private final double rightPosition;
 
-        STATE(double pos, String name) {
-            this.pos = pos;
-            this.name = name;
+        STATE(double leftPosition, double rightPosition) {
+            this.leftPosition = leftPosition;
+            this.rightPosition = rightPosition;
         }
 
         public double getPos() {
-            return pos;
+            return leftPosition;
         }
 
         public String getName() {
-            return name;
+            return name();
         }
 
         @Override
@@ -38,18 +36,16 @@ public class Pivot extends Feature {
         }
     }
 
-    private nServo left, right;
+    private final Servo left, right;
     private STATE curState;
 
     public Pivot (HardwareMap map) {
         super("pivot", new ArrayList<>());
 
-        //TODO: set up servos
-        //left = new nServo();
-        // repeat on right
-
-        hw.add(left);
-        hw.add(right);
+        RobotConstants.requireServoCalibration("pivot", STATE.UP.leftPosition, STATE.UP.rightPosition,
+                STATE.DOWN.leftPosition, STATE.DOWN.rightPosition);
+        left = map.get(Servo.class, RobotConstants.intake.pivot.LEFT_SERVO);
+        right = map.get(Servo.class, RobotConstants.intake.pivot.RIGHT_SERVO);
     }
 
     @Override
@@ -58,7 +54,8 @@ public class Pivot extends Feature {
     }
 
     public void setState(STATE newState) {
-        //TODO: make this set the servos target to the new position
+        left.setPosition(newState.leftPosition);
+        right.setPosition(newState.rightPosition);
         this.curState = newState;
     }
 

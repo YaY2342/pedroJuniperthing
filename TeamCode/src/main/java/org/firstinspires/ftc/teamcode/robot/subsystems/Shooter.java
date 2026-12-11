@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.juniperlib.statemachine.StateMachine;
 import org.firstinspires.ftc.teamcode.juniperlib.statemachine.Transition;
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Subsystem;
 
+import org.firstinspires.ftc.teamcode.robot.RobotConstants.shooting;
+
 import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
 
@@ -21,7 +23,8 @@ public class Shooter extends Subsystem {
     private Pose robotPose, goalPose;
 
     private boolean startBool, track;
-    private BooleanSupplier requestShot;
+    private BooleanSupplier requestShot = () -> false;
+    private BooleanSupplier requestPrep = () -> false;
     public Shooter (HardwareMap map) {
         super("shooter", new ArrayList<>());
 
@@ -29,6 +32,9 @@ public class Shooter extends Subsystem {
         flywheel = new Flywheel(map);
         turret = new Turret(map);
 
+        features.add(blocker);
+        features.add(flywheel);
+        features.add(turret);
         startBool = false;
         track = false;
 
@@ -38,11 +44,13 @@ public class Shooter extends Subsystem {
     private StateMachine createStates() {
         StateMachine states = new StateMachine();
 
-        BaseState init, neutral, shooting;
+        BaseState init, wait, neutral, shooting;
 
         init = new BaseState("init")
                 .setEntry(() -> blocker.setState(Blocker.STATE.ENGAGED))
                 .setExit(() -> track = true);
+
+        wait = new BaseState("waiting").setExit(() -> track = true);
 
         neutral = new BaseState("neutral")
                 .setEntry(() -> blocker.setState(Blocker.STATE.ENGAGED));
@@ -52,38 +60,46 @@ public class Shooter extends Subsystem {
 
         init.addTransition(new Transition(() -> startBool, neutral));
 
-        neutral.addTransition(new Transition(requestShot, shooting));
+        wait.addTransition(new Transition(() -> startBool, neutral));
+        neutral.addTransition(new Transition(() -> requestShot.getAsBoolean(), shooting));
         shooting.addTransition(new Transition(() -> !requestShot.getAsBoolean(), neutral));
 
+        states.addState(init, wait, neutral, shooting);
         return states;
     }
 
     public void init() {
-        state.start();
+        init(false);
+    }
+    public void init(boolean teleOp) {
+        state.start(teleOp ? 1 : 0);
     }
     public void start() {
         startBool = true;
     }
 
     @Override
-    protected void updateCall() {
+    public void update() {
         state.run();
+        flywheel.setTarget(requestPrep.getAsBoolean() || requestShot.getAsBoolean()
+                ? shooting.FLYWHEEL_RPM : 0);
+        super.update();
+    }
 
-        if (track) {
-            double dx = goalPose.x() - robotPose.x();
-            double dy = goalPose.y() - robotPose.y();
-            double distance = Math.hypot(dx, dy);
-
-            if (distance > 0) {
-                double offset = Math.toDegrees(Math.atan2(dy, dx) - robotPose.heading()) - 90;
-                double turretAngle = ((offset % 360) + 360) % 360;
-                turret.setTargetAngle(turretAngle);
-            }
-
-            flywheel.setTarget(3000); //TODO: interplut
-        } else {
-            turret.setTargetAngle(270); //TODO: this is forward, fix if we change to axon
+    @Override
+    protected void updateCall() {
+        if (track && robotPose != null && goalPose != null) {
+            turret.aimAt(robotPose.x(), robotPose.y(), robotPose.heading(), goalPose.x(), goalPose.y());
         }
+    }
+
+    public void bindPrep(BooleanSupplier request) {
+        requestPrep = request;
+    }
+
+    public void stop() {
+        flywheel.stop();
+        blocker.setState(Blocker.STATE.ENGAGED);
     }
 
     public String currentState() {

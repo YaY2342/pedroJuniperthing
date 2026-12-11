@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
-import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
 import org.firstinspires.ftc.teamcode.robot.RobotConstants;
 
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ public class Flowertake extends Feature {
     public enum STATE {
         UP(RobotConstants.intake.flower.UP, "UP"),
         DOWN(RobotConstants.intake.flower.DOWN, "DOWN"),
-        INIT(RobotConstants.intake.flower.INIT, "INIT");
+        INIT(RobotConstants.intake.flower.UP, "INIT");
 
         private final double pos;
         private final String name;
@@ -36,16 +36,14 @@ public class Flowertake extends Feature {
         }
     }
 
-    private nServo flowertake;
+    private final Servo flowertake;
     private STATE curState;
 
     public Flowertake(HardwareMap map) {
         super("flowertake", new ArrayList<>());
 
-        //TODO: set up servo
-        //flowertake = new nServo();
-
-        hw.add(flowertake);
+        RobotConstants.requireServoCalibration("flower", STATE.UP.pos, STATE.DOWN.pos);
+        flowertake = map.get(Servo.class, RobotConstants.intake.flower.SERVO);
     }
 
     @Override
@@ -54,7 +52,7 @@ public class Flowertake extends Feature {
     }
 
     public void setState(STATE newState) {
-        //TODO: make this set the servos target to the new position
+        flowertake.setPosition(newState.pos);
         this.curState = newState;
     }
 

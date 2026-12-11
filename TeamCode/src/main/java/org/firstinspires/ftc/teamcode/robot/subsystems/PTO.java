@@ -4,7 +4,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
-import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nServo;
 import org.firstinspires.ftc.teamcode.robot.RobotConstants;
 
 import java.util.ArrayList;
@@ -36,17 +35,17 @@ public class PTO extends Feature {
         }
     }
 
-    private Servo servo;
+    private final Servo servo;
     private STATE curState;
 
     public PTO(HardwareMap map) {
         super("PTO", new ArrayList<>());
 
-        //TODO: init servo
-        //servo = new nServo(
-        servo = map.get(Servo.class, "pto");
-
-//        hw.add(servo);
+        RobotConstants.requireServoCalibration("PTO", STATE.ENGAGED.pos, STATE.DISENGAGED.pos);
+        if (STATE.ENGAGED.pos == STATE.DISENGAGED.pos) {
+            throw new IllegalArgumentException("Set distinct PTO positions in RobotConstants.");
+        }
+        servo = map.get(Servo.class, RobotConstants.transfer.pto.SERVO);
     }
 
     @Override
@@ -55,7 +54,6 @@ public class PTO extends Feature {
     }
 
     public void setState(STATE newState) {
-        //TODO: make this set the servos target to the new position
         this.curState = newState;
         servo.setPosition(curState.pos);
     }

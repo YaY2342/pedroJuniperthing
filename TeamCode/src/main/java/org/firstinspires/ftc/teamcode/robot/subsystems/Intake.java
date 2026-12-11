@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.juniperlib.templates.Feature;
 import org.firstinspires.ftc.teamcode.juniperlib.templates.Subsystem;
 import org.firstinspires.ftc.teamcode.juniperlib.util.Utils;
 import org.firstinspires.ftc.teamcode.juniperlib.wrappers.nMotor;
+import org.firstinspires.ftc.teamcode.robot.RobotConstants;
 
 import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
@@ -20,7 +21,6 @@ public class Intake extends Subsystem {
     private Flowertake flower;
     private IntakeMotor motor;
 
-    public static final long SHOOTING_TIME = (long) 0.0, PTO_TIME = (long) 0.0; //TODO: set constant
     private boolean startBool;
     private BooleanSupplier requestIntake, requestFlower, requestReject, requestPTO, requestShoot;
     public Intake (HardwareMap map) {
@@ -30,6 +30,9 @@ public class Intake extends Subsystem {
         flower = new Flowertake(map);
         motor = new IntakeMotor(map);
 
+        features.add(pivot);
+        features.add(flower);
+        features.add(motor);
         startBool = false;
 
         requestIntake = () -> false;
@@ -44,115 +47,61 @@ public class Intake extends Subsystem {
     private StateMachine createStates() {
         StateMachine states = new StateMachine();
 
-        //TODO:
-        //  - INIT (init position, etc etc)
-        //  - DISENGAGED (intake not running, up position, flower up)
-        //  - ENGAGED (pivot down, intake running, flower up)
-        //  - FLOWER (engaged but with flower down)
-        //  - REJECT (pivot down, intake reversed, flower up)
-        //  - ENGAGE PTO (intake off, pivot up)
-        //  - SHOOTING (pivot up, intake on at transfer speed)
+        BaseState init = new BaseState("INIT").setEntry(this::neutralPosition);
+        BaseState wait = new BaseState("WAITING FOR START");
+        BaseState neutral = new BaseState("NEUTRAL").setEntry(this::neutralPosition);
+        BaseState intaking = new BaseState("INTAKING").setEntry(() -> {
+            pivot.setState(Pivot.STATE.DOWN);
+            flower.setState(Flowertake.STATE.UP);
+            motor.setPower(RobotConstants.intake.motor.INTAKE_SPEED);
+        });
+        BaseState flowerTaking = new BaseState("FLOWER").setEntry(() -> {
+            pivot.setState(Pivot.STATE.DOWN);
+            flower.setState(Flowertake.STATE.DOWN);
+            motor.setPower(RobotConstants.intake.motor.INTAKE_SPEED);
+        });
+        BaseState reject = new BaseState("REJECT").setEntry(() -> {
+            neutralPosition();
+            motor.setPower(-RobotConstants.intake.motor.INTAKE_SPEED);
+        });
+        BaseState prep = new BaseState("PTO PREP").setEntry(this::neutralPosition);
+        BaseState flowerPrep = new BaseState("PTO FLOWER").setEntry(() -> motor.setPower(0));
+        BaseState shooting = new BaseState("SHOOTING")
+                .setEntry(() -> motor.setPower(RobotConstants.intake.motor.SHOOTING_SPEED));
 
-        BaseState init, wait, disengaged, engaged, flower_take, reject, engage_pto, engage_pto_flower, shooting, shooting_done;
+        init.addTransition(new Transition(() -> startBool, neutral));
+        wait.addTransition(new Transition(() -> startBool, neutral));
+        neutral.addTransition(new Transition(() -> requestPTO.getAsBoolean(), prep));
+        neutral.addTransition(new Transition(() -> requestReject.getAsBoolean(), reject));
+        neutral.addTransition(new Transition(() -> requestFlower.getAsBoolean(), flowerTaking));
+        neutral.addTransition(new Transition(() -> requestIntake.getAsBoolean(), intaking));
+        intaking.addTransition(new Transition(() -> !requestIntake.getAsBoolean(), neutral));
+        reject.addTransition(new Transition(() -> !requestReject.getAsBoolean(), neutral));
+        flowerTaking.addTransition(new Transition(() -> requestPTO.getAsBoolean(), flowerPrep));
+        flowerTaking.addTransition(new Transition(() -> !requestFlower.getAsBoolean(), neutral));
+        prep.addTransition(new Transition(() -> requestShoot.getAsBoolean(), shooting));
+        prep.addTransition(new Transition(() -> !requestPTO.getAsBoolean(), neutral));
+        flowerPrep.addTransition(new Transition(() -> requestShoot.getAsBoolean(), shooting));
+        flowerPrep.addTransition(new Transition(
+                () -> !requestPTO.getAsBoolean() && requestFlower.getAsBoolean(), flowerTaking));
+        flowerPrep.addTransition(new Transition(() -> !requestPTO.getAsBoolean(), neutral));
+        shooting.addTransition(new Transition(
+                () -> !requestShoot.getAsBoolean() && requestFlower.getAsBoolean(), flowerTaking));
+        shooting.addTransition(new Transition(() -> !requestShoot.getAsBoolean(), neutral));
 
-        init = new BaseState("INIT")
-                .setEntry(() -> {
-                    pivot.setState(Pivot.STATE.UP);
-                    flower.setState(Flowertake.STATE.UP);
-                    motor.setPower(0);
-                });
-
-        wait = new BaseState("WAITING FOR START")
-                .setExit(() -> {
-                    pivot.setState(Pivot.STATE.UP);
-                    flower.setState(Flowertake.STATE.UP);
-                    motor.setPower(0);
-                });
-
-        disengaged = new BaseState("DISENGAGED")
-                .setEntry(() -> {
-                    pivot.setState(Pivot.STATE.UP);
-                    flower.setState(Flowertake.STATE.UP);
-                    motor.setPower(0);
-                });
-
-        engaged = new BaseState("ENGAGED")
-                .setEntry(() -> {
-                    pivot.setState(Pivot.STATE.DOWN);
-                    flower.setState(Flowertake.STATE.UP);
-                    motor.setPower(IntakeMotor.INTAKE_SPEED);
-                });
-
-        flower_take = new BaseState("FLOWER")
-                .setEntry(() -> {
-                    flower.setState(Flowertake.STATE.DOWN);
-                })
-                .setExit(() -> {
-                    flower.setState(Flowertake.STATE.UP);
-                });
-
-        reject = new BaseState("REJECT")
-                .setEntry(() -> {
-                    pivot.setState(Pivot.STATE.UP);
-                    flower.setState(Flowertake.STATE.UP);
-                    motor.setPower(-1 * IntakeMotor.INTAKE_SPEED);
-                });
-
-        engage_pto = new BaseState("PTO PREP")
-                .setEntry(() -> {
-                    pivot.setState(Pivot.STATE.INIT);
-                    flower.setState(Flowertake.STATE.INIT);
-                    motor.setPower(0);
-                })
-                .setMinTimeMS(PTO_TIME);
-
-        engage_pto_flower = new BaseState("PTO FLOWER")
-                .setEntry(() -> {
-                    motor.setPower(0);
-                })
-                .setMinTimeMS(PTO_TIME);
-
-        shooting = new BaseState("SHOOTING")
-                .setEntry(() -> {
-                    motor.setPower(IntakeMotor.SHOOT_SPEED);
-                })
-                .setExit(() -> {
-                    motor.setPower(0);
-                })
-                .setMinTimeMS(SHOOTING_TIME);
-
-        shooting_done = new BaseState("DISENGAGE PTO")
-                .setMinTimeMS(PTO_TIME)
-                .setMaxTimeMS(PTO_TIME);
-
-        // STARTING TRANSITIONS, going into disengage
-        init.addTransition(new Transition(() -> startBool, disengaged));
-        wait.addTransition(new Transition(() -> startBool, disengaged));
-
-        // FORCE A REJECTION
-        disengaged.addTransition(new Transition(requestReject, reject));
-        engaged.addTransition(new Transition(requestReject, reject));
-        reject.addTransition(new Transition(() -> !requestReject.getAsBoolean(), disengaged));
-
-        // intake -> flower pathway
-        disengaged.addTransition(new Transition(requestIntake, engaged));
-        engaged.addTransition(new Transition(requestFlower, flower_take));
-        flower_take.addTransition(new Transition(requestPTO, engage_pto_flower));
-        flower_take.addTransition(new Transition(() -> !requestFlower.getAsBoolean(), engaged));
-        engaged.addTransition(new Transition(() -> !requestIntake.getAsBoolean(), disengaged));
-
-        // shooting
-        engage_pto.addTransition(new Transition(requestShoot, shooting));
-        engage_pto_flower.addTransition(new Transition(requestShoot, shooting));
-        shooting.addTransition(new Transition(() -> !requestShoot.getAsBoolean(), shooting_done));
-        shooting_done
-                .setFallbackState(disengaged)
-                .addTransition(new Transition(requestFlower, flower_take));
-
-
-        states.addState(init, wait, disengaged, engaged, flower_take, reject, engage_pto, engage_pto_flower, shooting, shooting_done);
-
+        states.addState(init, wait, neutral, intaking, flowerTaking, reject, prep, flowerPrep, shooting);
         return states;
+    }
+
+    private void neutralPosition() {
+        pivot.setState(Pivot.STATE.UP);
+        flower.setState(Flowertake.STATE.UP);
+        motor.setPower(0);
+    }
+
+    public void stop() {
+        motor.setPower(0);
+        motor.update();
     }
 
     public void init() {
@@ -167,8 +116,13 @@ public class Intake extends Subsystem {
     }
 
     @Override
-    protected void updateCall() {
+    public void update() {
         state.run();
+        super.update();
+    }
+
+    @Override
+    protected void updateCall() {
     }
 
     //TODO: flags,
@@ -228,10 +182,7 @@ public class Intake extends Subsystem {
 
     // STATE FLAGS
     public boolean isIntaking() {
-        return motor.getPower() == IntakeMotor.INTAKE_SPEED && (
-                    state.currentState().equals("SHOOTING") ||
-                            state.currentState().equals("FLOWER")
-                );
+        return "INTAKING".equals(currentState()) || "FLOWER".equals(currentState());
     }
     public boolean isFlowerDeployed() {
         return flower.getState() == Flowertake.STATE.DOWN;
@@ -240,19 +191,18 @@ public class Intake extends Subsystem {
         return pivot.getState() == Pivot.STATE.UP;
     }
     public boolean isShooting() {
-        return motor.getPower() == IntakeMotor.SHOOT_SPEED && state.currentState().equals("SHOOTING");
+        return "SHOOTING".equals(currentState());
     }
 }
 
 
 class IntakeMotor extends Feature {
 
-    private nMotor m;
-    public static final double INTAKE_SPEED = 1.0, SHOOT_SPEED = 0.8; //TODO: link to constants
+    private final nMotor m;
     public IntakeMotor (HardwareMap map) {
         super("intake motor", new ArrayList<>());
 
-        //TODO: m = new nMotor
+        m = new nMotor(RobotConstants.intake.motor.NAME, map);
         hw.add(m);
     }
 
