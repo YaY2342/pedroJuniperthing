@@ -76,22 +76,35 @@ public class Intake extends Subsystem {
         BaseState shooting = new BaseState("SHOOTING")
                 .setEntry(() -> motor.setPower(RobotConstants.intake.motor.SHOOTING_SPEED));
 
+        // Startup: init or waiting to neutral.
         init.addTransition(new Transition(() -> startBool, neutral));
         wait.addTransition(new Transition(() -> startBool, neutral));
+
+        // Leave neutral. The first matching request wins.
         neutral.addTransition(new Transition(() -> requestPTO.getAsBoolean(), prep));
         neutral.addTransition(new Transition(() -> requestReject.getAsBoolean(), reject));
         neutral.addTransition(new Transition(() -> requestFlower.getAsBoolean(), flowerTaking));
         neutral.addTransition(new Transition(() -> requestIntake.getAsBoolean(), intaking));
+
+        // Intake and reject: return to neutral on release.
         intaking.addTransition(new Transition(() -> !requestIntake.getAsBoolean(), neutral));
         reject.addTransition(new Transition(() -> !requestReject.getAsBoolean(), neutral));
+
+        // Flower: start shot prep or return to neutral on release.
         flowerTaking.addTransition(new Transition(() -> requestPTO.getAsBoolean(), flowerPrep));
         flowerTaking.addTransition(new Transition(() -> !requestFlower.getAsBoolean(), neutral));
+
+        // Prep from neutral: shoot on request or return to neutral if canceled.
         prep.addTransition(new Transition(() -> requestShoot.getAsBoolean(), shooting));
         prep.addTransition(new Transition(() -> !requestPTO.getAsBoolean(), neutral));
+
+        // Prep from flower: shoot on request or return to flower if still held.
         flowerPrep.addTransition(new Transition(() -> requestShoot.getAsBoolean(), shooting));
         flowerPrep.addTransition(new Transition(
                 () -> !requestPTO.getAsBoolean() && requestFlower.getAsBoolean(), flowerTaking));
         flowerPrep.addTransition(new Transition(() -> !requestPTO.getAsBoolean(), neutral));
+
+        // Shot complete: resume flower if still held, otherwise return to neutral.
         shooting.addTransition(new Transition(
                 () -> !requestShoot.getAsBoolean() && requestFlower.getAsBoolean(), flowerTaking));
         shooting.addTransition(new Transition(() -> !requestShoot.getAsBoolean(), neutral));
